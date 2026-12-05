@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AppShell } from "@/components/layout/AppShell";
+import { PasscodeGate } from "@/components/layout/PasscodeGate";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -20,7 +21,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-GB" className="dark">
       <body>
-        <AppShell>{children}</AppShell>
+        <PasscodeGate>
+          <AppShell>{children}</AppShell>
+        </PasscodeGate>
       </body>
     </html>
   );
