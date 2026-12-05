@@ -21,7 +21,7 @@ interface NodeDetailPanelProps {
   getCategory: (id: string) => Category;
 }
 
-const SOURCE_META: Record<MemorySource, { label: string; icon: LucideIcon }> = {
+export const SOURCE_META: Record<MemorySource, { label: string; icon: LucideIcon }> = {
   note: { label: "Note", icon: FileText },
   journal: { label: "Journal", icon: NotebookPen },
   conversation: { label: "Conversation", icon: MessageCircle },
@@ -38,7 +38,7 @@ const KIND_LABEL: Record<ConnectionKind, string> = {
   thematic: "Same area",
 };
 
-const IMPORTANCE_LABEL = ["", "Passing", "Minor", "Notable", "Significant", "Defining"];
+export const IMPORTANCE_LABEL = ["", "Passing", "Minor", "Notable", "Significant", "Defining"];
 
 /** Desktop: floating side panel. Mobile: bottom sheet. */
 export function NodeDetailPanel({
