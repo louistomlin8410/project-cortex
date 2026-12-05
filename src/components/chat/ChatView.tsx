@@ -92,7 +92,7 @@ function Chat() {
           <button
             type="button"
             onClick={clear}
-            className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-ink-faint transition-colors hover:bg-white/[0.04] hover:text-ink"
+            className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-ink-faint transition-colors hover:bg-ink/[0.04] hover:text-ink"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             New chat
@@ -168,7 +168,7 @@ function Chat() {
           <button
             type="submit"
             disabled={!draft.trim() || thinking}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-void transition-opacity disabled:opacity-30"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-on-accent transition-opacity disabled:opacity-30"
             aria-label="Send"
           >
             <ArrowUp className="h-4 w-4" strokeWidth={2.2} />

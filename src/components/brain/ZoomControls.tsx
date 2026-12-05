@@ -4,7 +4,7 @@ import { useReactFlow } from "@xyflow/react";
 import { Maximize2, Minus, Plus } from "lucide-react";
 
 const buttonClass =
-  "flex h-9 w-9 items-center justify-center text-ink-muted transition-colors hover:bg-white/[0.05] hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60";
+  "flex h-9 w-9 items-center justify-center text-ink-muted transition-colors hover:bg-ink/[0.05] hover:text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60";
 
 export function ZoomControls() {
   const { zoomIn, zoomOut, fitView } = useReactFlow();

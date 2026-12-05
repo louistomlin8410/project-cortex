@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/format";
 import { Logo } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
 
 /**
  * A simple passcode screen shown on every page load (nothing is remembered,
@@ -48,7 +49,8 @@ export function PasscodeGate({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="flex h-dvh w-full items-center justify-center bg-void px-6">
+    <div className="relative flex h-dvh w-full items-center justify-center bg-void px-6">
+      <ThemeToggle className="absolute right-4 top-4 rounded-xl p-2.5 text-ink-faint transition-colors hover:bg-ink/[0.04] hover:text-ink" />
       <form
         className="w-full max-w-xs animate-fade-in text-center"
         onSubmit={(e) => {
@@ -63,7 +65,7 @@ export function PasscodeGate({ children }: { children: React.ReactNode }) {
         <div
           className={cn(
             "mt-6 flex items-center gap-2 rounded-xl border bg-surface px-3 py-1.5 transition-colors focus-within:border-accent/50",
-            error ? "border-rose-400/50" : "border-line",
+            error ? "border-danger/50" : "border-line",
           )}
         >
           <input
@@ -85,12 +87,12 @@ export function PasscodeGate({ children }: { children: React.ReactNode }) {
             type="submit"
             disabled={!code.trim() || checking}
             aria-label="Unlock"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-void transition-opacity disabled:opacity-30"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-on-accent transition-opacity disabled:opacity-30"
           >
             <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
           </button>
         </div>
-        <p className={cn("mt-2 h-4 text-xs text-rose-300", !error && "invisible")} role="alert">
+        <p className={cn("mt-2 h-4 text-xs text-danger", !error && "invisible")} role="alert">
           That passcode isn&apos;t right.
         </p>
       </form>

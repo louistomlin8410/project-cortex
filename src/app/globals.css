@@ -2,6 +2,7 @@
 @import "@xyflow/react/dist/base.css";
 
 /* ── Design tokens ─────────────────────────────────────────────────────── */
+/* Dark is the default; light overrides live in :root[data-theme="light"] below. */
 @theme {
   --color-void: #06080b;
   --color-base: #0a0d12;
@@ -14,6 +15,12 @@
   --color-ink-faint: #566070;
   --color-accent: #22d3ee;
   --color-accent-soft: rgb(34 211 238 / 0.12);
+  --color-accent-hover: #67e8f9;
+  /* Text/icons on a solid accent background. */
+  --color-on-accent: #06080b;
+  --color-danger: #fda4af;
+  /* Shadows and modal backdrops. */
+  --color-shade: #000000;
 
   --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -38,10 +45,60 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Base ──────────────────────────────────────────────────────────────── */
+/* Non-utility colours (used from plain CSS and inline styles). */
 :root {
   color-scheme: dark;
+  --color-grid-dot: rgb(148 163 184 / 0.07);
+  --color-minimap-bg: rgb(10 13 18 / 0.85);
+  --color-minimap-mask: rgb(6 8 11 / 0.72);
+  --color-canvas-glow: rgb(34 211 238 / 0.035);
+  --color-edge: rgb(148 163 184 / 0.14);
+  --color-edge-match: rgb(34 211 238 / 0.28);
+  --color-edge-active: rgb(34 211 238 / 0.65);
+  --color-node-selected: #ecfeff;
+  --color-node-glow: rgb(34 211 238 / 0.6);
+  --color-selection: rgb(34 211 238 / 0.25);
+  --color-scrollbar: rgb(148 163 184 / 0.18);
 }
+
+/* ── Light theme ───────────────────────────────────────────────────────── */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-void: #f3f5f8;
+  --color-base: #eceff4;
+  --color-surface: #ffffff;
+  --color-elevated: #ffffff;
+  --color-line: rgb(15 23 42 / 0.09);
+  --color-line-strong: rgb(15 23 42 / 0.17);
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-ink-faint: #74808f;
+  --color-accent: #0891b2;
+  --color-accent-soft: rgb(8 145 178 / 0.1);
+  --color-accent-hover: #0e7490;
+  --color-on-accent: #ffffff;
+  --color-danger: #e11d48;
+  --color-shade: rgb(15 23 42 / 0.28);
+
+  --color-grid-dot: rgb(15 23 42 / 0.12);
+  --color-minimap-bg: rgb(255 255 255 / 0.85);
+  --color-minimap-mask: rgb(236 239 244 / 0.72);
+  --color-canvas-glow: rgb(8 145 178 / 0.05);
+  --color-edge: rgb(51 65 85 / 0.2);
+  --color-edge-match: rgb(8 145 178 / 0.4);
+  --color-edge-active: rgb(8 145 178 / 0.8);
+  --color-node-selected: #0891b2;
+  --color-node-glow: rgb(8 145 178 / 0.45);
+  --color-selection: rgb(8 145 178 / 0.2);
+  --color-scrollbar: rgb(15 23 42 / 0.2);
+}
+
+/* The sample groups use pale colours chosen for a dark canvas: deepen them on light. */
+:root[data-theme="light"] .memory-node__core {
+  filter: saturate(1.6) brightness(0.8);
+}
+
+/* ── Base ──────────────────────────────────────────────────────────────── */
 
 html,
 body {
@@ -55,24 +112,24 @@ body {
 }
 
 ::selection {
-  background: rgb(34 211 238 / 0.25);
+  background: var(--color-selection);
 }
 
 /* Slim, unobtrusive scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(148 163 184 / 0.18) transparent;
+  scrollbar-color: var(--color-scrollbar) transparent;
 }
 
 /* ── React Flow theme ──────────────────────────────────────────────────── */
 .cortex-flow {
-  /* Override React Flow's light-dark() defaults so the canvas stays near-black. */
+  /* Override React Flow's light-dark() defaults so the canvas stays on-theme. */
   --xy-background-color: transparent;
   --xy-minimap-background-color: transparent;
-  --xy-minimap-mask-background-color: rgb(6 8 11 / 0.72);
+  --xy-minimap-mask-background-color: var(--color-minimap-mask);
   --xy-attribution-background-color: transparent;
   background:
-    radial-gradient(ellipse 60% 50% at 50% 45%, rgb(34 211 238 / 0.035), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 50% 45%, var(--color-canvas-glow), transparent 70%),
     var(--color-void);
 }
 
@@ -89,7 +146,7 @@ body {
 
 /* Edges: hairlines that brighten when part of the active neighbourhood. */
 .cortex-flow .react-flow__edge-path {
-  stroke: rgb(148 163 184 / 0.14);
+  stroke: var(--color-edge);
   stroke-width: 0.7;
   transition: stroke 0.35s ease, stroke-width 0.35s ease, opacity 0.35s ease;
 }
@@ -97,13 +154,13 @@ body {
   opacity: 0.25;
 }
 .cortex-flow .react-flow__edge.edge-active .react-flow__edge-path {
-  stroke: rgb(34 211 238 / 0.65);
+  stroke: var(--color-edge-active);
   stroke-width: 1.1;
   stroke-dasharray: 4 6;
   animation: edge-flow 1.4s linear infinite;
 }
 .cortex-flow .react-flow__edge.edge-match .react-flow__edge-path {
-  stroke: rgb(34 211 238 / 0.28);
+  stroke: var(--color-edge-match);
 }
 
 @keyframes edge-flow {
@@ -125,7 +182,7 @@ body {
 }
 
 .cortex-flow .react-flow__minimap {
-  background: rgb(10 13 18 / 0.85);
+  background: var(--color-minimap-bg);
   border: 1px solid var(--color-line);
   border-radius: 12px;
   overflow: hidden;
@@ -186,26 +243,26 @@ body {
 
 .memory-node[data-state="selected"] .memory-node__core {
   opacity: 1;
-  background: #ecfeff;
+  background: var(--color-node-selected);
   box-shadow:
-    0 0 0 2px rgb(34 211 238 / 0.9),
-    0 0 28px rgb(34 211 238 / 0.7);
+    0 0 0 2px var(--color-accent),
+    0 0 28px var(--color-node-glow);
 }
 .memory-node[data-state="selected"] .memory-node__ring {
   opacity: 1;
   inset: -10px;
-  border-color: rgb(34 211 238 / 0.5);
+  border-color: var(--color-edge-active);
   animation: ring-pulse 2.4s ease-out infinite;
 }
 
 .memory-node[data-state="neighbour"] .memory-node__core {
   opacity: 1;
-  box-shadow: 0 0 calc(var(--node-size) * 0.9 + 6px) rgb(34 211 238 / 0.55);
+  box-shadow: 0 0 calc(var(--node-size) * 0.9 + 6px) var(--color-node-glow);
 }
 
 .memory-node[data-state="match"] .memory-node__core {
   opacity: 1;
-  box-shadow: 0 0 calc(var(--node-size) + 8px) rgb(34 211 238 / 0.6);
+  box-shadow: 0 0 calc(var(--node-size) + 8px) var(--color-node-glow);
 }
 
 .memory-node[data-state="dim"] {

@@ -79,7 +79,7 @@ export function GroupManager({ categories, counts, onClose, initialView = { kind
       ) : (
         <ul className="-mx-2 space-y-0.5">
           {categories.map((c) => (
-            <li key={c.id} className="group flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-white/[0.03]">
+            <li key={c.id} className="group flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-ink/[0.03]">
               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: c.color, boxShadow: `0 0 8px ${c.color}80` }} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-ink">{c.label}</span>
@@ -89,7 +89,7 @@ export function GroupManager({ categories, counts, onClose, initialView = { kind
               <button
                 type="button"
                 onClick={() => setView({ kind: "form", group: c })}
-                className="rounded-md p-1.5 text-ink-faint transition-colors hover:bg-white/[0.05] hover:text-ink"
+                className="rounded-md p-1.5 text-ink-faint transition-colors hover:bg-ink/[0.05] hover:text-ink"
                 aria-label={`Edit ${c.label}`}
               >
                 <Pencil className="h-3.5 w-3.5" strokeWidth={1.7} />
@@ -97,7 +97,7 @@ export function GroupManager({ categories, counts, onClose, initialView = { kind
               <button
                 type="button"
                 onClick={() => setView({ kind: "delete", group: c })}
-                className="rounded-md p-1.5 text-ink-faint transition-colors hover:bg-rose-400/10 hover:text-rose-300"
+                className="rounded-md p-1.5 text-ink-faint transition-colors hover:bg-danger/10 hover:text-danger"
                 aria-label={`Delete ${c.label}`}
               >
                 <Trash2 className="h-3.5 w-3.5" strokeWidth={1.7} />
@@ -219,7 +219,7 @@ function DeleteGroup({ group, count, others, onDone }: { group: Category; count:
           </p>
           {others.length > 0 && (
             <label className="flex items-start gap-2.5 rounded-lg border border-line p-3 has-[:checked]:border-accent/40">
-              <input type="radio" name="mode" checked={mode === "move"} onChange={() => setMode("move")} className="mt-1 accent-cyan-400" />
+              <input type="radio" name="mode" checked={mode === "move"} onChange={() => setMode("move")} className="mt-1 accent-accent" />
               <span className="flex-1 space-y-2">
                 <span className="block text-ink">Move them to another group</span>
                 <select
@@ -239,8 +239,8 @@ function DeleteGroup({ group, count, others, onDone }: { group: Category; count:
               </span>
             </label>
           )}
-          <label className="flex items-start gap-2.5 rounded-lg border border-line p-3 has-[:checked]:border-rose-400/40">
-            <input type="radio" name="mode" checked={mode === "delete"} onChange={() => setMode("delete")} className="mt-1 accent-rose-400" />
+          <label className="flex items-start gap-2.5 rounded-lg border border-line p-3 has-[:checked]:border-danger/40">
+            <input type="radio" name="mode" checked={mode === "delete"} onChange={() => setMode("delete")} className="mt-1 accent-danger" />
             <span>
               <span className="block text-ink">Delete them too</span>
               <span className="block text-xs text-ink-faint">This can&apos;t be undone.</span>

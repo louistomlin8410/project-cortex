@@ -110,7 +110,7 @@ export function SearchBar({ query, onQueryChange, results, onChoose, getCategory
         <div
           id={listId}
           role="listbox"
-          className="absolute inset-x-0 top-full z-20 mt-2 animate-fade-in overflow-hidden rounded-xl border border-line-strong bg-surface/95 shadow-2xl shadow-black/60 backdrop-blur-xl"
+          className="absolute inset-x-0 top-full z-20 mt-2 animate-fade-in overflow-hidden rounded-xl border border-line-strong bg-surface/95 shadow-2xl shadow-shade/60 backdrop-blur-xl"
         >
           <div className="flex items-center justify-between border-b border-line px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
             <span>{results.length === 0 ? "No matches" : `${results.length} ${results.length === 1 ? "match" : "matches"}`}</span>
@@ -127,7 +127,7 @@ export function SearchBar({ query, onQueryChange, results, onChoose, getCategory
                   onMouseEnter={() => setActiveIndex(i)}
                   className={cn(
                     "flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors",
-                    i === activeIndex ? "bg-white/[0.04]" : "",
+                    i === activeIndex ? "bg-ink/[0.04]" : "",
                   )}
                 >
                   <span

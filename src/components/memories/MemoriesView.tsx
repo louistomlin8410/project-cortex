@@ -175,7 +175,7 @@ function Library() {
             <button
               type="button"
               onClick={() => setGroupsOpen(true)}
-              className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-ink-faint transition-colors hover:bg-white/[0.04] hover:text-ink"
+              className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-ink-faint transition-colors hover:bg-ink/[0.04] hover:text-ink"
             >
               <Settings2 className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Groups</span>
@@ -183,7 +183,7 @@ function Library() {
             <button
               type="button"
               onClick={openCreate}
-              className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-void transition-colors hover:bg-cyan-300"
+              className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-on-accent transition-colors hover:bg-accent-hover"
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
               New memory
@@ -411,7 +411,7 @@ function ImportanceDots({ value }: { value: number }) {
   return (
     <span className="flex gap-0.5" aria-label={`Importance: ${IMPORTANCE_LABEL[value]}`} title={IMPORTANCE_LABEL[value]}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={cn("h-1 w-1 rounded-full", i <= value ? "bg-accent/80" : "bg-white/10")} />
+        <span key={i} className={cn("h-1 w-1 rounded-full", i <= value ? "bg-accent/80" : "bg-ink/10")} />
       ))}
     </span>
   );
@@ -499,9 +499,9 @@ function DetailPanel({
     <aside
       key={memory.id}
       aria-label="Memory details"
-      className="absolute inset-x-0 bottom-0 z-30 flex max-h-[70%] animate-slide-up flex-col rounded-t-2xl border-t border-line-strong bg-surface/95 shadow-2xl shadow-black/70 backdrop-blur-2xl md:static md:max-h-none md:w-[380px] md:shrink-0 md:animate-slide-in md:rounded-none md:border-l md:border-t-0 md:shadow-none"
+      className="absolute inset-x-0 bottom-0 z-30 flex max-h-[70%] animate-slide-up flex-col rounded-t-2xl border-t border-line-strong bg-surface/95 shadow-2xl shadow-shade/70 backdrop-blur-2xl md:static md:max-h-none md:w-[380px] md:shrink-0 md:animate-slide-in md:rounded-none md:border-l md:border-t-0 md:shadow-none"
     >
-      <div className="mx-auto mt-2 h-1 w-9 rounded-full bg-white/10 md:hidden" />
+      <div className="mx-auto mt-2 h-1 w-9 rounded-full bg-ink/10 md:hidden" />
 
       <header className="flex items-start gap-3 px-5 pb-4 pt-4">
         <div className="min-w-0 flex-1">
@@ -571,7 +571,7 @@ function DetailPanel({
                   key={t}
                   type="button"
                   onClick={() => onTagClick(t)}
-                  className="rounded-full bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-ink-muted transition-colors hover:bg-accent-soft hover:text-accent"
+                  className="rounded-full bg-ink/[0.04] px-2.5 py-1 font-mono text-[11px] text-ink-muted transition-colors hover:bg-accent-soft hover:text-accent"
                 >
                   #{t}
                 </button>
@@ -626,7 +626,7 @@ function IconButton({
       title={label}
       className={cn(
         "rounded-lg p-1.5 text-ink-faint transition-colors",
-        danger ? "hover:bg-rose-400/10 hover:text-rose-300" : "hover:bg-white/[0.05] hover:text-ink",
+        danger ? "hover:bg-danger/10 hover:text-danger" : "hover:bg-ink/[0.05] hover:text-ink",
       )}
     >
       {children}
@@ -651,7 +651,7 @@ function EmptyState({ hasMemories, onClear, onCreate }: { hasMemories: boolean; 
           <button
             type="button"
             onClick={onClear}
-            className="rounded-lg px-3.5 py-2 text-sm text-ink-muted transition-colors hover:bg-white/[0.05] hover:text-ink"
+            className="rounded-lg px-3.5 py-2 text-sm text-ink-muted transition-colors hover:bg-ink/[0.05] hover:text-ink"
           >
             Clear filters
           </button>
@@ -659,7 +659,7 @@ function EmptyState({ hasMemories, onClear, onCreate }: { hasMemories: boolean; 
         <button
           type="button"
           onClick={onCreate}
-          className="flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-void transition-colors hover:bg-cyan-300"
+          className="flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover"
         >
           <Plus className="h-4 w-4" />
           New memory

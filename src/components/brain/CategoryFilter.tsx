@@ -44,7 +44,7 @@ export function CategoryFilter({ categories, active, counts, onToggle, onSolo, o
           <button
             type="button"
             onClick={onManage}
-            className="self-center rounded-md p-1 text-ink-faint transition-colors hover:bg-white/[0.05] hover:text-ink"
+            className="self-center rounded-md p-1 text-ink-faint transition-colors hover:bg-ink/[0.05] hover:text-ink"
             aria-label="Manage groups"
             title="Manage groups"
           >
@@ -69,8 +69,8 @@ export function CategoryFilter({ categories, active, counts, onToggle, onSolo, o
                 className={cn(
                   "group flex w-full items-center gap-2.5 rounded-full border px-3 py-1.5 text-xs transition-all duration-200 md:rounded-lg md:border-transparent md:px-2",
                   on
-                    ? "border-line-strong bg-base/80 text-ink backdrop-blur-xl md:bg-transparent md:hover:bg-white/[0.04]"
-                    : "border-line bg-base/60 text-ink-faint backdrop-blur-xl md:bg-transparent md:hover:bg-white/[0.03]",
+                    ? "border-line-strong bg-base/80 text-ink backdrop-blur-xl md:bg-transparent md:hover:bg-ink/[0.04]"
+                    : "border-line bg-base/60 text-ink-faint backdrop-blur-xl md:bg-transparent md:hover:bg-ink/[0.03]",
                 )}
               >
                 <span

@@ -38,7 +38,7 @@ function Dashboard() {
           </p>
           <Link
             href="/memories/"
-            className="mt-6 inline-flex rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-void hover:bg-cyan-300"
+            className="mt-6 inline-flex rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-on-accent hover:bg-accent-hover"
           >
             Add memories
           </Link>
@@ -176,7 +176,7 @@ function Dashboard() {
                   <Link
                     key={t.name}
                     href={searchHref(t.name)}
-                    className="flex items-center gap-1.5 rounded-full bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-ink-muted transition-colors hover:bg-accent-soft hover:text-accent"
+                    className="flex items-center gap-1.5 rounded-full bg-ink/[0.04] px-2.5 py-1 font-mono text-[11px] text-ink-muted transition-colors hover:bg-accent-soft hover:text-accent"
                   >
                     #{t.name}
                     <span className="text-ink-faint">{t.count}</span>
@@ -193,7 +193,7 @@ function Dashboard() {
                     <li key={t.tag}>
                       <Link
                         href={searchHref(t.tag)}
-                        className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-white/[0.03]"
+                        className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-ink/[0.03]"
                       >
                         <ArrowUpRight className="h-3.5 w-3.5 text-accent" />
                         <span className="flex-1 font-mono text-[12px] text-ink-muted">#{t.tag}</span>
@@ -222,7 +222,7 @@ function Dashboard() {
                   <li key={memory.id}>
                     <Link
                       href={brainHref(memory.id)}
-                      className="group flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-white/[0.03]"
+                      className="group flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-ink/[0.03]"
                     >
                       <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: getCategory(memory.category).color }} />
                       <span className="min-w-0 flex-1 truncate text-sm text-ink-muted group-hover:text-ink">{memory.title}</span>
@@ -404,10 +404,10 @@ function RankedList({
         <li key={item.name}>
           <Link
             href={searchHref(item.name)}
-            className="group relative flex items-center gap-3 overflow-hidden rounded-lg px-2 py-1.5 transition-colors hover:bg-white/[0.03]"
+            className="group relative flex items-center gap-3 overflow-hidden rounded-lg px-2 py-1.5 transition-colors hover:bg-ink/[0.03]"
           >
             <span
-              className={cn("absolute inset-y-1 left-0 rounded-r-[4px]", muted ? "bg-white/[0.03]" : "bg-accent-soft")}
+              className={cn("absolute inset-y-1 left-0 rounded-r-[4px]", muted ? "bg-ink/[0.03]" : "bg-accent-soft")}
               style={{ width: `${(item.count / max) * 100}%` }}
             />
             <span className="relative min-w-0 flex-1 truncate text-sm text-ink-muted group-hover:text-ink">{item.name}</span>

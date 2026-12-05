@@ -40,7 +40,7 @@ export function Modal({ title, onClose, children, footer, onSubmit, size = "md" 
         onClose();
       }}
       className={cn(
-        "m-auto max-h-[min(90dvh,760px)] w-[calc(100%-2rem)] animate-fade-in flex-col overflow-hidden rounded-2xl border border-line-strong bg-surface p-0 text-ink shadow-2xl shadow-black/70 open:flex backdrop:bg-black/60 backdrop:backdrop-blur-sm",
+        "m-auto max-h-[min(90dvh,760px)] w-[calc(100%-2rem)] animate-fade-in flex-col overflow-hidden rounded-2xl border border-line-strong bg-surface p-0 text-ink shadow-2xl shadow-shade/70 open:flex backdrop:bg-shade/60 backdrop:backdrop-blur-sm",
         size === "sm" ? "max-w-sm" : "max-w-lg",
       )}
     >
@@ -49,7 +49,7 @@ export function Modal({ title, onClose, children, footer, onSubmit, size = "md" 
         <button
           type="button"
           onClick={onClose}
-          className="-mr-1.5 rounded-lg p-1.5 text-ink-faint transition-colors hover:bg-white/[0.05] hover:text-ink"
+          className="-mr-1.5 rounded-lg p-1.5 text-ink-faint transition-colors hover:bg-ink/[0.05] hover:text-ink"
           aria-label="Close"
         >
           <X className="h-4 w-4" />
@@ -102,9 +102,9 @@ export function Button({
       {...props}
       className={cn(
         "inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-        variant === "primary" && "bg-accent font-medium text-void enabled:hover:bg-cyan-300",
-        variant === "ghost" && "text-ink-muted enabled:hover:bg-white/[0.05] enabled:hover:text-ink",
-        variant === "danger" && "bg-rose-500/15 text-rose-300 enabled:hover:bg-rose-500/25",
+        variant === "primary" && "bg-accent font-medium text-on-accent enabled:hover:bg-accent-hover",
+        variant === "ghost" && "text-ink-muted enabled:hover:bg-ink/[0.05] enabled:hover:text-ink",
+        variant === "danger" && "bg-danger/15 text-danger enabled:hover:bg-danger/25",
         className,
       )}
     />

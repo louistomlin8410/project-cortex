@@ -64,7 +64,7 @@ export function BrainCanvas({ layoutNodes, edges, onSelect }: BrainCanvasProps) 
       maxZoom={4}
       proOptions={{ hideAttribution: false }}
     >
-      <Background variant={BackgroundVariant.Dots} gap={28} size={0.6} color="rgb(148 163 184 / 0.07)" />
+      <Background variant={BackgroundVariant.Dots} gap={28} size={0.6} color="var(--color-grid-dot)" />
 
       <MiniMap<MemoryFlowNode>
         position="bottom-left"
@@ -73,7 +73,7 @@ export function BrainCanvas({ layoutNodes, edges, onSelect }: BrainCanvasProps) 
         nodeColor={(n) => n.data.color}
         nodeStrokeWidth={0}
         nodeBorderRadius={999}
-        maskColor="rgb(6 8 11 / 0.72)"
+        maskColor="var(--color-minimap-mask)"
         pannable
         zoomable
         ariaLabel="Brain overview"

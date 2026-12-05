@@ -173,7 +173,7 @@ export function MemoryEditor({ mode, initial, categories, onSubmit, onClose }: M
           <Field label="Date">
             <input
               type="date"
-              className={cn(inputClass, "[color-scheme:dark]")}
+              className={inputClass}
               value={draft.date}
               onChange={(e) => set("date", e.target.value)}
               required

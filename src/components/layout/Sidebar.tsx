@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/format";
 import { Logo } from "./Logo";
 import { NAV_ITEMS } from "./navigation";
+import { ThemeToggle } from "./ThemeToggle";
 
 /** Desktop: slim vertical rail. Mobile: fixed bottom tab bar. */
 export function Sidebar() {
@@ -32,7 +33,7 @@ export function Sidebar() {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "group relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-200",
-                    active ? "bg-accent-soft text-accent" : "text-ink-faint hover:bg-white/[0.04] hover:text-ink",
+                    active ? "bg-accent-soft text-accent" : "text-ink-faint hover:bg-ink/[0.04] hover:text-ink",
                   )}
                 >
                   <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
@@ -45,6 +46,8 @@ export function Sidebar() {
             );
           })}
         </ul>
+
+        <ThemeToggle className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl text-ink-faint transition-colors hover:bg-ink/[0.04] hover:text-ink" />
 
         <div className="h-2 w-2 rounded-full bg-emerald-400/70 shadow-[0_0_8px_rgb(52_211_153/0.6)]" title="Local · offline" />
       </nav>
@@ -71,6 +74,10 @@ export function Sidebar() {
             </Link>
           );
         })}
+        <ThemeToggle
+          showLabel
+          className="flex w-14 shrink-0 flex-col items-center justify-center gap-0.5 text-[10px] tracking-wide text-ink-faint transition-colors"
+        />
       </nav>
     </>
   );

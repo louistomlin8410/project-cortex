@@ -59,10 +59,10 @@ export function NodeDetailPanel({
     <aside
       key={memory.id}
       aria-label="Memory details"
-      className="absolute inset-x-0 bottom-0 z-30 flex max-h-[62%] animate-slide-up flex-col rounded-t-2xl border-t border-line-strong bg-surface/95 shadow-2xl shadow-black/70 backdrop-blur-2xl md:inset-x-auto md:bottom-3 md:right-3 md:top-3 md:max-h-none md:w-[380px] md:animate-slide-in md:rounded-2xl md:border"
+      className="absolute inset-x-0 bottom-0 z-30 flex max-h-[62%] animate-slide-up flex-col rounded-t-2xl border-t border-line-strong bg-surface/95 shadow-2xl shadow-shade/70 backdrop-blur-2xl md:inset-x-auto md:bottom-3 md:right-3 md:top-3 md:max-h-none md:w-[380px] md:animate-slide-in md:rounded-2xl md:border"
     >
       {/* Mobile drag affordance */}
-      <div className="mx-auto mt-2 h-1 w-9 rounded-full bg-white/10 md:hidden" />
+      <div className="mx-auto mt-2 h-1 w-9 rounded-full bg-ink/10 md:hidden" />
 
       <header className="flex items-start gap-3 px-5 pb-4 pt-4 md:pt-5">
         <div className="min-w-0 flex-1">
@@ -76,7 +76,7 @@ export function NodeDetailPanel({
           <button
             type="button"
             onClick={onEdit}
-            className="rounded-lg p-1.5 text-ink-faint transition-colors hover:bg-white/[0.05] hover:text-ink"
+            className="rounded-lg p-1.5 text-ink-faint transition-colors hover:bg-ink/[0.05] hover:text-ink"
             aria-label="Edit memory"
             title="Edit memory"
           >
@@ -85,7 +85,7 @@ export function NodeDetailPanel({
           <button
             type="button"
             onClick={onDelete}
-            className="rounded-lg p-1.5 text-ink-faint transition-colors hover:bg-rose-400/10 hover:text-rose-300"
+            className="rounded-lg p-1.5 text-ink-faint transition-colors hover:bg-danger/10 hover:text-danger"
             aria-label="Delete memory"
             title="Delete memory"
           >
@@ -94,7 +94,7 @@ export function NodeDetailPanel({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-ink-faint transition-colors hover:bg-white/[0.05] hover:text-ink"
+            className="rounded-lg p-1.5 text-ink-faint transition-colors hover:bg-ink/[0.05] hover:text-ink"
             aria-label="Close details"
           >
             <X className="h-4 w-4" />
@@ -132,7 +132,7 @@ export function NodeDetailPanel({
               <span
                 key={level}
                 className="h-1 flex-1 rounded-full transition-colors"
-                style={{ background: level <= memory.importance ? "var(--color-accent)" : "rgb(148 163 184 / 0.12)" }}
+                style={{ background: level <= memory.importance ? "var(--color-accent)" : "var(--color-line-strong)" }}
               />
             ))}
           </div>
@@ -148,7 +148,7 @@ export function NodeDetailPanel({
                   key={person}
                   type="button"
                   onClick={() => onTagClick(person)}
-                  className="rounded-full border border-line bg-white/[0.02] px-2.5 py-1 text-xs text-ink-muted transition-colors hover:border-accent/40 hover:text-ink"
+                  className="rounded-full border border-line bg-ink/[0.02] px-2.5 py-1 text-xs text-ink-muted transition-colors hover:border-accent/40 hover:text-ink"
                 >
                   {person}
                 </button>
@@ -165,7 +165,7 @@ export function NodeDetailPanel({
                 key={tag}
                 type="button"
                 onClick={() => onTagClick(tag)}
-                className="rounded-md bg-white/[0.03] px-2 py-1 font-mono text-[11px] text-ink-muted transition-colors hover:bg-accent-soft hover:text-accent"
+                className="rounded-md bg-ink/[0.03] px-2 py-1 font-mono text-[11px] text-ink-muted transition-colors hover:bg-accent-soft hover:text-accent"
               >
                 #{tag}
               </button>
@@ -184,14 +184,14 @@ export function NodeDetailPanel({
                   <button
                     type="button"
                     onClick={() => onNavigate(n.id)}
-                    className="group flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-white/[0.04]"
+                    className="group flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-ink/[0.04]"
                   >
                     <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: getCategory(n.category).color }} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] text-ink/90 group-hover:text-ink">{n.title}</span>
                       <span className="mt-0.5 flex items-center gap-2 text-[11px] text-ink-faint">
                         {KIND_LABEL[kind]}
-                        <span className="h-0.5 w-10 overflow-hidden rounded-full bg-white/[0.06]">
+                        <span className="h-0.5 w-10 overflow-hidden rounded-full bg-ink/[0.06]">
                           <span className="block h-full bg-accent/60" style={{ width: `${Math.round(strength * 100)}%` }} />
                         </span>
                       </span>
