@@ -33,7 +33,11 @@ npm run typecheck  # TypeScript check without building
 | Jump to a related memory | Click it in the panel's *Connected memories* list |
 | Search | Type in the search box (`/` or `Ctrl+K` to focus, ↑↓ + Enter to jump) |
 | Search by tag or person | Click a tag or person chip in the detail panel |
-| Filter by category | Click categories to toggle; **Alt/Shift+click** to show only one |
+| Filter by group | Click groups to toggle; **Alt/Shift+click** to show only one |
+| Add a memory | The **+** button beside search |
+| Edit / delete a memory | Pencil / bin icons in the detail panel header |
+| Add, edit or delete groups | The ⚙ icon on the group card (the *Groups* chip on mobile) |
+| Start over | *Reset sample data* in the groups dialog |
 | Deselect | `Esc` or click empty space |
 | Deep link | `/brain?memory=m-001` |
 
@@ -54,24 +58,29 @@ src/
 │  ├─ brain/                 BrainView (state + orchestration), BrainCanvas (React Flow),
 │  │                         MemoryNode, NodeDetailPanel, SearchBar, CategoryFilter,
 │  │                         ZoomControls, BrainHighlightContext
+│  ├─ editor/                Modal primitives, MemoryEditor, GroupManager
 │  └─ ui/                    Shared presentational components
 ├─ lib/                      Framework-agnostic logic
-│  ├─ types.ts               Domain model (Memory, Connection, Category)
-│  ├─ categories.ts          Category definitions and palette
+│  ├─ types.ts               Domain model (Memory, Connection, Category, MemoryLibrary)
+│  ├─ store.ts               Local-first memory store (localStorage) + edit actions
+│  ├─ categories.ts          Default groups and colour palette
 │  ├─ connections.ts         Heuristic relatedness → connections
 │  ├─ layout.ts              Deterministic clustered graph layout
 │  ├─ flow.ts                Domain graph → React Flow nodes/edges
 │  ├─ search.ts              Ranked search
 │  └─ random.ts, format.ts   Utilities
 └─ data/                     Sample data (hand-written anchors + seeded generator)
-   └─ index.ts               getSampleGraph(): the single seam to swap for SQLite later
+   └─ index.ts               getSampleLibrary(): seeds the store on first run
 ```
 
 ### Design notes
 
-- **One data seam.** UI code only consumes `MemoryGraph` from `getSampleGraph()`. Adding SQLite means
-  implementing a repository that returns the same shape, with no component changes.
-- **Deterministic.** Sample data and layout use a seeded PRNG, so the brain looks identical on every load.
+- **One data seam.** UI code reads the library through `useLibrary()` and changes it only via
+  `memoryActions` in `lib/store.ts`. It's stored in `localStorage` (`cortex.library.v1`) and seeded from
+  the sample data on first run. Adding SQLite means swapping the store's load/save, with no component changes.
+- **Edits don't reshuffle the map.** Existing nodes keep their position; new memories appear beside their
+  most strongly connected neighbour.
+- **Deterministic.** Sample data and layout use a seeded PRNG, so a fresh library looks identical on every load.
 - **Highlighting via context.** Selection, search matches and filters are resolved per node by
   `resolveNodeState()`, so node data never has to be rewritten when focus changes.
 - **Connections are heuristic for now** (shared tags, people, time and category). They are designed to be

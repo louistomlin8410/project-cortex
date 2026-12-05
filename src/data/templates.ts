@@ -1,4 +1,5 @@
-import type { CategoryId, MemorySource } from "@/lib/types";
+import type { DefaultCategoryId } from "@/lib/categories";
+import type { MemorySource } from "@/lib/types";
 
 /**
  * Template pools used by the generator to produce realistic filler memories.
@@ -30,7 +31,7 @@ export const VOCAB = {
 
 export type VocabKey = keyof typeof VOCAB;
 
-export const TEMPLATES: Record<CategoryId, MemoryTemplate[]> = {
+export const TEMPLATES: Record<DefaultCategoryId, MemoryTemplate[]> = {
   work: [
     { title: "Workshop on {topic}", content: "Ran a two-hour workshop on {topic} with {colleague}. We left with three clear problems and one bold bet. Energy in the room was good.", tags: ["workshop", "northlight"] },
     { title: "Design review: {topic}", content: "Reviewed the latest {topic} concepts. {colleague} pushed back on the density — fair point. Agreed to test two variants next week.", tags: ["design-review", "northlight"] },

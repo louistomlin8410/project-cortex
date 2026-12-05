@@ -1,4 +1,3 @@
-import { CATEGORY_IDS } from "./categories";
 import type { Random } from "./random";
 import type { CategoryId, Connection, Memory } from "./types";
 
@@ -20,22 +19,35 @@ const CENTRE_CATEGORY: CategoryId = "reflections";
  *  3. A light pull along cross-cluster connections makes clusters bleed into
  *     each other organically instead of looking like separate islands.
  */
+/** Groups beyond this many sit on a second, outer ring. */
+const INNER_RING_SIZE = 7;
+
 export function layoutMemories(
   memories: Memory[],
   connections: Connection[],
+  categoryIds: readonly CategoryId[],
   rng: Random,
 ): Map<string, Point> {
-  const ring = CATEGORY_IDS.filter((id) => id !== CENTRE_CATEGORY);
+  // Include ids of memories whose group was deleted so they still get placed.
+  const ids = [...new Set([...categoryIds, ...memories.map((m) => m.category)])];
   const centres = new Map<CategoryId, Point>();
-  centres.set(CENTRE_CATEGORY, { x: 0, y: 0 });
-  ring.forEach((id, i) => {
-    const angle = (i / ring.length) * Math.PI * 2 - Math.PI / 2;
+  if (ids.includes(CENTRE_CATEGORY)) centres.set(CENTRE_CATEGORY, { x: 0, y: 0 });
+
+  const ring = ids.filter((id) => !centres.has(id));
+  const inner = ring.slice(0, INNER_RING_SIZE);
+  const outer = ring.slice(INNER_RING_SIZE);
+  inner.forEach((id, i) => {
+    const angle = (i / inner.length) * Math.PI * 2 - Math.PI / 2;
     centres.set(id, { x: Math.cos(angle) * 640, y: Math.sin(angle) * 430 });
+  });
+  outer.forEach((id, i) => {
+    const angle = ((i + 0.5) / outer.length) * Math.PI * 2 - Math.PI / 2;
+    centres.set(id, { x: Math.cos(angle) * 1080, y: Math.sin(angle) * 760 });
   });
 
   const positions = new Map<string, Point>();
 
-  for (const category of CATEGORY_IDS) {
+  for (const category of ids) {
     const centre = centres.get(category)!;
     const members = memories
       .filter((m) => m.category === category)

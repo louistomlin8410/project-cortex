@@ -2,9 +2,8 @@
 
 import { Search, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { getCategory } from "@/lib/categories";
 import { cn, formatDate } from "@/lib/format";
-import type { Memory } from "@/lib/types";
+import type { Category, Memory } from "@/lib/types";
 
 const MAX_RESULTS = 8;
 
@@ -13,9 +12,10 @@ interface SearchBarProps {
   onQueryChange: (query: string) => void;
   results: Memory[];
   onChoose: (memory: Memory) => void;
+  getCategory: (id: string) => Category;
 }
 
-export function SearchBar({ query, onQueryChange, results, onChoose }: SearchBarProps) {
+export function SearchBar({ query, onQueryChange, results, onChoose, getCategory }: SearchBarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
   const [open, setOpen] = useState(false);

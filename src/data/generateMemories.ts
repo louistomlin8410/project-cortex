@@ -1,10 +1,10 @@
-import { CATEGORY_IDS } from "@/lib/categories";
+import { DEFAULT_CATEGORY_IDS as CATEGORY_IDS, type DefaultCategoryId } from "@/lib/categories";
 import type { Random } from "@/lib/random";
-import type { CategoryId, Importance, Memory } from "@/lib/types";
+import type { Importance, Memory } from "@/lib/types";
 import { TEMPLATES, VOCAB, type VocabKey } from "./templates";
 
 /** Relative share of generated memories per category. */
-const CATEGORY_WEIGHTS: Record<CategoryId, number> = {
+const CATEGORY_WEIGHTS: Record<DefaultCategoryId, number> = {
   work: 1.3,
   people: 1.3,
   learning: 1,

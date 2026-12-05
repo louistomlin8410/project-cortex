@@ -5,15 +5,8 @@
  * swapped for a SQLite-backed repository later without touching the UI.
  */
 
-export type CategoryId =
-  | "work"
-  | "people"
-  | "learning"
-  | "ideas"
-  | "health"
-  | "travel"
-  | "projects"
-  | "reflections";
+/** Memory groups are user-editable, so their ids are free-form strings. */
+export type CategoryId = string;
 
 export type MemorySource = "note" | "journal" | "conversation" | "photo" | "voice" | "web";
 
@@ -49,8 +42,18 @@ export interface Category {
   id: CategoryId;
   label: string;
   description: string;
-  /** Hex colour used for the node core. Kept within a cool blue/cyan range. */
+  /** Hex colour (#rrggbb) used for the node core. */
   color: string;
+}
+
+/** A user-declared link between two memories: [source, target, strength 0–1]. */
+export type MemoryLink = [string, string, number];
+
+/** Everything the user can edit, as persisted locally. */
+export interface MemoryLibrary {
+  memories: Memory[];
+  categories: Category[];
+  links: MemoryLink[];
 }
 
 export interface MemoryGraph {

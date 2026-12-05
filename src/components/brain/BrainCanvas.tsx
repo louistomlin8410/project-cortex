@@ -10,23 +10,39 @@ import {
   type NodeMouseHandler,
   type NodeTypes,
 } from "@xyflow/react";
-import { getCategory } from "@/lib/categories";
-import type { MemoryFlowEdge, MemoryFlowNode } from "@/lib/flow";
+import { useEffect, useRef } from "react";
+import { mergeNodePositions, type MemoryFlowEdge, type MemoryFlowNode } from "@/lib/flow";
 import { MemoryNode } from "./MemoryNode";
 import { ZoomControls } from "./ZoomControls";
 
 const nodeTypes: NodeTypes = { memory: MemoryNode };
 
 interface BrainCanvasProps {
-  initialNodes: MemoryFlowNode[];
+  /** Freshly laid-out nodes; recomputed whenever the library changes. */
+  layoutNodes: MemoryFlowNode[];
   edges: MemoryFlowEdge[];
   onSelect: (id: string | null) => void;
 }
 
 /** The React Flow surface. Presentation-only: all focus state lives in BrainView. */
-export function BrainCanvas({ initialNodes, edges, onSelect }: BrainCanvasProps) {
+export function BrainCanvas({ layoutNodes, edges, onSelect }: BrainCanvasProps) {
   // Node positions are local state so memories can be dragged around.
-  const [nodes, , onNodesChange] = useNodesState(initialNodes);
+  const [nodes, setNodes, onNodesChange] = useNodesState(layoutNodes);
+
+  const edgesRef = useRef(edges);
+  useEffect(() => {
+    edgesRef.current = edges;
+  }, [edges]);
+
+  // When memories are added, edited or deleted, keep everyone else where they are.
+  const isFirstLayout = useRef(true);
+  useEffect(() => {
+    if (isFirstLayout.current) {
+      isFirstLayout.current = false;
+      return;
+    }
+    setNodes((prev) => mergeNodePositions(prev, layoutNodes, edgesRef.current));
+  }, [layoutNodes, setNodes]);
 
   const handleNodeClick: NodeMouseHandler<MemoryFlowNode> = (_, node) => onSelect(node.id);
 
@@ -54,7 +70,7 @@ export function BrainCanvas({ initialNodes, edges, onSelect }: BrainCanvasProps)
         position="bottom-left"
         className="hidden! lg:block! [@media(max-height:760px)]:hidden!"
         style={{ width: 168, height: 112, marginBottom: 128 }}
-        nodeColor={(n) => getCategory(n.data.memory.category).color}
+        nodeColor={(n) => n.data.color}
         nodeStrokeWidth={0}
         nodeBorderRadius={999}
         maskColor="rgb(6 8 11 / 0.72)"

@@ -1,9 +1,8 @@
 "use client";
 
-import { ArrowUpRight, Calendar, FileText, MapPin, Mic, MessageCircle, Globe, Image as ImageIcon, NotebookPen, Users, X, type LucideIcon } from "lucide-react";
-import { getCategory } from "@/lib/categories";
+import { ArrowUpRight, Calendar, FileText, MapPin, Mic, MessageCircle, Globe, Image as ImageIcon, NotebookPen, Pencil, Trash2, Users, X, type LucideIcon } from "lucide-react";
 import { formatDate } from "@/lib/format";
-import type { ConnectionKind, Memory, MemorySource } from "@/lib/types";
+import type { Category, ConnectionKind, Memory, MemorySource } from "@/lib/types";
 
 export interface Neighbour {
   memory: Memory;
@@ -17,6 +16,9 @@ interface NodeDetailPanelProps {
   onClose: () => void;
   onNavigate: (id: string) => void;
   onTagClick: (tag: string) => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  getCategory: (id: string) => Category;
 }
 
 const SOURCE_META: Record<MemorySource, { label: string; icon: LucideIcon }> = {
@@ -39,7 +41,16 @@ const KIND_LABEL: Record<ConnectionKind, string> = {
 const IMPORTANCE_LABEL = ["", "Passing", "Minor", "Notable", "Significant", "Defining"];
 
 /** Desktop: floating side panel. Mobile: bottom sheet. */
-export function NodeDetailPanel({ memory, neighbours, onClose, onNavigate, onTagClick }: NodeDetailPanelProps) {
+export function NodeDetailPanel({
+  memory,
+  neighbours,
+  onClose,
+  onNavigate,
+  onTagClick,
+  onEdit,
+  onDelete,
+  getCategory,
+}: NodeDetailPanelProps) {
   const category = getCategory(memory.category);
   const source = SOURCE_META[memory.source];
   const SourceIcon = source.icon;
@@ -61,14 +72,34 @@ export function NodeDetailPanel({ memory, neighbours, onClose, onNavigate, onTag
           </div>
           <h2 className="text-lg font-medium leading-snug tracking-tight text-ink">{memory.title}</h2>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="-mr-1.5 rounded-lg p-1.5 text-ink-faint transition-colors hover:bg-white/[0.05] hover:text-ink"
-          aria-label="Close details"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        <div className="-mr-1.5 flex items-center gap-0.5">
+          <button
+            type="button"
+            onClick={onEdit}
+            className="rounded-lg p-1.5 text-ink-faint transition-colors hover:bg-white/[0.05] hover:text-ink"
+            aria-label="Edit memory"
+            title="Edit memory"
+          >
+            <Pencil className="h-4 w-4" strokeWidth={1.6} />
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            className="rounded-lg p-1.5 text-ink-faint transition-colors hover:bg-rose-400/10 hover:text-rose-300"
+            aria-label="Delete memory"
+            title="Delete memory"
+          >
+            <Trash2 className="h-4 w-4" strokeWidth={1.6} />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-ink-faint transition-colors hover:bg-white/[0.05] hover:text-ink"
+            aria-label="Close details"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
       </header>
 
       <div className="flex-1 space-y-6 overflow-y-auto px-5 pb-6">
@@ -107,7 +138,7 @@ export function NodeDetailPanel({ memory, neighbours, onClose, onNavigate, onTag
           </div>
         </div>
 
-        <p className="text-sm leading-relaxed text-ink/85">{memory.content}</p>
+        {memory.content && <p className="whitespace-pre-line text-sm leading-relaxed text-ink/85">{memory.content}</p>}
 
         {memory.people && memory.people.length > 0 && (
           <Section title="People" icon={Users}>
@@ -126,6 +157,7 @@ export function NodeDetailPanel({ memory, neighbours, onClose, onNavigate, onTag
           </Section>
         )}
 
+        {memory.tags.length > 0 && (
         <Section title="Tags">
           <div className="flex flex-wrap gap-1.5">
             {memory.tags.map((tag) => (
@@ -140,6 +172,7 @@ export function NodeDetailPanel({ memory, neighbours, onClose, onNavigate, onTag
             ))}
           </div>
         </Section>
+        )}
 
         <Section title={`Connected memories · ${neighbours.length}`}>
           {neighbours.length === 0 ? (

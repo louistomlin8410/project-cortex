@@ -2,7 +2,6 @@
 
 import { Handle, Position, useViewportStore, type NodeProps } from "@xyflow/react";
 import { memo, type CSSProperties } from "react";
-import { getCategory } from "@/lib/categories";
 import type { MemoryFlowNode } from "@/lib/flow";
 import { hexToRgba } from "@/lib/format";
 import { resolveNodeState, useBrainHighlight } from "./BrainHighlightContext";
@@ -21,12 +20,11 @@ function labelThreshold(zoom: number): number {
 }
 
 function MemoryNodeComponent({ id, data }: NodeProps<MemoryFlowNode>) {
-  const { memory, size, driftDelay } = data;
+  const { memory, color, size, driftDelay } = data;
   const highlight = useBrainHighlight();
   const threshold = useViewportStore((s) => labelThreshold(s.transform[2]));
 
   const state = resolveNodeState(id, memory.category, highlight);
-  const color = getCategory(memory.category).color;
   const showLabel = memory.importance >= threshold || state === "neighbour" || state === "match";
 
   const style = {
