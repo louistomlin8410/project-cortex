@@ -1,0 +1,258 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/base.css";
+
+/* ── Design tokens ─────────────────────────────────────────────────────── */
+@theme {
+  --color-void: #06080b;
+  --color-base: #0a0d12;
+  --color-surface: #0f1319;
+  --color-elevated: #151a22;
+  --color-line: rgb(148 163 184 / 0.09);
+  --color-line-strong: rgb(148 163 184 / 0.16);
+  --color-ink: #e6ebf2;
+  --color-ink-muted: #8b95a5;
+  --color-ink-faint: #566070;
+  --color-accent: #22d3ee;
+  --color-accent-soft: rgb(34 211 238 / 0.12);
+
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-in: fade-in 0.4s var(--ease-out-soft) both;
+  --animate-slide-in: slide-in 0.45s var(--ease-out-soft) both;
+  --animate-slide-up: slide-up 0.45s var(--ease-out-soft) both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Base ──────────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--color-void);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11", "ss01";
+}
+
+::selection {
+  background: rgb(34 211 238 / 0.25);
+}
+
+/* Slim, unobtrusive scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(148 163 184 / 0.18) transparent;
+}
+
+/* ── React Flow theme ──────────────────────────────────────────────────── */
+.cortex-flow {
+  /* Override React Flow's light-dark() defaults so the canvas stays near-black. */
+  --xy-background-color: transparent;
+  --xy-minimap-background-color: transparent;
+  --xy-minimap-mask-background-color: rgb(6 8 11 / 0.72);
+  --xy-attribution-background-color: transparent;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 45%, rgb(34 211 238 / 0.035), transparent 70%),
+    var(--color-void);
+}
+
+.cortex-flow .react-flow__pane {
+  cursor: grab;
+}
+.cortex-flow .react-flow__pane.dragging {
+  cursor: grabbing;
+}
+
+.cortex-flow .react-flow__node {
+  cursor: pointer;
+}
+
+/* Edges: hairlines that brighten when part of the active neighbourhood. */
+.cortex-flow .react-flow__edge-path {
+  stroke: rgb(148 163 184 / 0.14);
+  stroke-width: 0.7;
+  transition: stroke 0.35s ease, stroke-width 0.35s ease, opacity 0.35s ease;
+}
+.cortex-flow .react-flow__edge.edge-dim .react-flow__edge-path {
+  opacity: 0.25;
+}
+.cortex-flow .react-flow__edge.edge-active .react-flow__edge-path {
+  stroke: rgb(34 211 238 / 0.65);
+  stroke-width: 1.1;
+  stroke-dasharray: 4 6;
+  animation: edge-flow 1.4s linear infinite;
+}
+.cortex-flow .react-flow__edge.edge-match .react-flow__edge-path {
+  stroke: rgb(34 211 238 / 0.28);
+}
+
+@keyframes edge-flow {
+  to { stroke-dashoffset: -20; }
+}
+
+/* Handles exist only so edges can attach — keep them invisible and centred. */
+.cortex-flow .react-flow__handle.cortex-handle {
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.cortex-flow .react-flow__minimap {
+  background: rgb(10 13 18 / 0.85);
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+}
+
+.cortex-flow .react-flow__attribution {
+  background: transparent;
+  color: var(--color-ink-faint);
+  font-size: 9px;
+  opacity: 0.5;
+}
+.cortex-flow .react-flow__attribution a {
+  color: inherit;
+}
+
+/* ── Memory nodes ──────────────────────────────────────────────────────── */
+.memory-node {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: node-drift 9s ease-in-out infinite;
+  transition: opacity 0.4s ease, filter 0.4s ease;
+}
+
+.memory-node__core {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--node-color);
+  opacity: 0.85;
+  box-shadow: 0 0 calc(var(--node-size) * 0.6) var(--node-glow);
+  transition: transform 0.35s var(--ease-out-soft), opacity 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Hollow ring for the brightest, most important memories. */
+.memory-node__ring {
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+  border: 1px solid var(--node-ring);
+  opacity: 0;
+  transition: opacity 0.35s ease, inset 0.35s var(--ease-out-soft);
+}
+.memory-node[data-importance="5"] .memory-node__ring,
+.memory-node[data-importance="4"] .memory-node__ring {
+  opacity: 1;
+}
+
+.memory-node:hover .memory-node__core {
+  transform: scale(1.25);
+  opacity: 1;
+}
+.memory-node:hover .memory-node__ring {
+  opacity: 1;
+  inset: -7px;
+}
+
+.memory-node[data-state="selected"] .memory-node__core {
+  opacity: 1;
+  background: #ecfeff;
+  box-shadow:
+    0 0 0 2px rgb(34 211 238 / 0.9),
+    0 0 28px rgb(34 211 238 / 0.7);
+}
+.memory-node[data-state="selected"] .memory-node__ring {
+  opacity: 1;
+  inset: -10px;
+  border-color: rgb(34 211 238 / 0.5);
+  animation: ring-pulse 2.4s ease-out infinite;
+}
+
+.memory-node[data-state="neighbour"] .memory-node__core {
+  opacity: 1;
+  box-shadow: 0 0 calc(var(--node-size) * 0.9 + 6px) rgb(34 211 238 / 0.55);
+}
+
+.memory-node[data-state="match"] .memory-node__core {
+  opacity: 1;
+  box-shadow: 0 0 calc(var(--node-size) + 8px) rgb(34 211 238 / 0.6);
+}
+
+.memory-node[data-state="dim"] {
+  opacity: 0.12;
+}
+.memory-node[data-state="dim"] .memory-node__label {
+  display: none;
+}
+
+.memory-node__label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 10px;
+  letter-spacing: 0.01em;
+  color: var(--color-ink-muted);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.memory-node:hover .memory-node__label,
+.memory-node[data-label="true"] .memory-node__label,
+.memory-node[data-state="selected"] .memory-node__label {
+  opacity: 1;
+}
+.memory-node[data-state="selected"] .memory-node__label {
+  color: var(--color-ink);
+}
+
+@keyframes node-drift {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(1.5px, -2px); }
+  50% { transform: translate(-1px, 1.5px); }
+  75% { transform: translate(-2px, -1px); }
+}
+
+@keyframes ring-pulse {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-node,
+  .memory-node[data-state="selected"] .memory-node__ring,
+  .cortex-flow .react-flow__edge.edge-active .react-flow__edge-path {
+    animation: none;
+  }
+}
