@@ -15,31 +15,26 @@ import { ThemeToggle } from "./ThemeToggle";
  * determined can read the code that runs it. Only SHA-256 hashes of the
  * answers are stored here, never the answers themselves.
  */
+/**
+ * Deliberately no prompts or hints on screen: knowing what each step asks
+ * for is part of the check.
+ */
 interface Step {
-  prompt: string;
-  placeholder: string;
   /** SHA-256 of the normalised answer (see `normalise`). */
   sha256: string;
+  /** Mask the typing. */
   secret?: boolean;
 }
 
+const PASSCODE = "94299386bbbc1814d7eab9827564d0320fe0c52a665bdb3f667fb3badae6bcf3";
+
 const STEPS: Step[] = [
-  {
-    prompt: "Enter the passcode to continue.",
-    placeholder: "Passcode",
-    sha256: "94299386bbbc1814d7eab9827564d0320fe0c52a665bdb3f667fb3badae6bcf3",
-    secret: true,
-  },
-  {
-    prompt: "whos apple?",
-    placeholder: "Answer",
-    sha256: "4ea7ea4917057a1fcbb3bffdb673602d9b961ff14b239cc7a8d96933b8a18b51",
-  },
-  {
-    prompt: "celebrity?",
-    placeholder: "Answer",
-    sha256: "3fdb5c5be665be1edf430d9b527ecb9d093ed3945c1bcc5b28009451d54dca81",
-  },
+  { sha256: PASSCODE, secret: true },
+  { sha256: "4ea7ea4917057a1fcbb3bffdb673602d9b961ff14b239cc7a8d96933b8a18b51" },
+  { sha256: "3fdb5c5be665be1edf430d9b527ecb9d093ed3945c1bcc5b28009451d54dca81" },
+  { sha256: "09f0825f06148a4bd4f607d96b5895b749f66ad1440be817b92ecfc7b772a0db" },
+  { sha256: "a8770d11625c1be4a301dd388480da340d9c2128b0961a515a7645bd8932db4e" },
+  { sha256: PASSCODE, secret: true },
 ];
 
 // Skip the gate while developing locally (`npm run dev`).
@@ -93,7 +88,6 @@ export function PasscodeGate({ children }: { children: React.ReactNode }) {
       >
         <Logo className="mx-auto mb-6 h-10 w-10 text-accent" />
         <h1 className="text-base font-medium tracking-tight text-ink">Cortex</h1>
-        <p className="mt-1 text-sm text-ink-muted">{current.prompt}</p>
 
         <div
           className={cn(
@@ -103,7 +97,6 @@ export function PasscodeGate({ children }: { children: React.ReactNode }) {
         >
           <input
             type={current.secret ? "password" : "text"}
-            inputMode={current.secret ? "decimal" : "text"}
             autoComplete="off"
             autoCapitalize="off"
             autoCorrect="off"
@@ -114,8 +107,7 @@ export function PasscodeGate({ children }: { children: React.ReactNode }) {
               setAnswer(e.target.value);
               setError(false);
             }}
-            placeholder={current.placeholder}
-            aria-label={current.prompt}
+            aria-label={`Step ${step + 1}`}
             aria-invalid={error}
             className={cn(
               "min-w-0 flex-1 bg-transparent py-1.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none",
@@ -132,7 +124,7 @@ export function PasscodeGate({ children }: { children: React.ReactNode }) {
           </button>
         </div>
         <p className={cn("mt-2 h-4 text-xs text-danger", !error && "invisible")} role="alert">
-          {current.secret ? "That passcode isn't right." : "That's not it."}
+          That&apos;s not it.
         </p>
 
         {/* Progress */}
