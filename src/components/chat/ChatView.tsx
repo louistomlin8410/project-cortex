@@ -253,6 +253,15 @@ function AnswerView({
         </p>
       ))}
 
+      {answer.summary && (
+        <div className="rounded-xl border-l-2 border-accent/50 bg-accent-soft/40 px-4 py-3">
+          <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.14em] text-accent">Summary</p>
+          <p className="text-sm leading-relaxed text-ink/85">
+            <RichText text={answer.summary} />
+          </p>
+        </div>
+      )}
+
       {answer.highlights.length > 0 && (
         <ul className="space-y-2">
           {answer.highlights.map((h) => (

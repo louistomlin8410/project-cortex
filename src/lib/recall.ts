@@ -9,9 +9,11 @@ import type { Category, Memory, MemoryLibrary } from "./types";
  *     "how often…", "most important…").
  *  2. Rank memories with BM25 over weighted fields (title, tags, people,
  *     location, content), restricted by any people/place/time filters.
- *  3. Write a short extractive summary from templates: counts, date span,
- *     groups, people and themes, plus the best-matching sentence from the
- *     top memories.
+ *  3. Answer the question directly (counts, latest/earliest), then write a
+ *     short summary of what the found memories say: what they're mostly
+ *     about, who and where, the mood, how the story runs from first to most
+ *     recent, and one representative line quoted from them. All extractive:
+ *     every fact and quote comes from the memories themselves.
  */
 
 // ── Public types ─────────────────────────────────────────────────────────────
@@ -27,6 +29,8 @@ export interface RecallHighlight {
 export interface RecallAnswer {
   /** Paragraphs. `**text**` marks emphasis. */
   paragraphs: string[];
+  /** A few sentences summarising the found memories. `**text**` marks emphasis. */
+  summary?: string;
   highlights: RecallHighlight[];
   /** Every relevant memory id, best first (used for "show more"). */
   rankedIds: string[];
@@ -456,6 +460,147 @@ function buildSuggestions(memories: Memory[], q: Query, categoryLabel: (id: stri
   return suggestions.slice(0, 3);
 }
 
+/** Feeling words worth surfacing as "the mood". ("content" and "flat" are left out: too often nouns.) */
+const FEELINGS = [
+  "energised", "grateful", "restless", "proud", "anxious", "overwhelmed", "clear-headed", "nostalgic", "happy",
+  "sad", "tired", "calm", "excited", "stressed", "relieved", "frustrated", "nervous", "lonely", "inspired",
+  "exhausted", "hopeful", "joyful", "peaceful", "worried", "motivated",
+];
+
+const sentencesOf = (text: string) =>
+  text
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+/**
+ * The sentence that best represents the whole set: its words recur across
+ * other found memories (and the question). Skips sentences already shown.
+ */
+function keyLine(
+  hits: Memory[],
+  queryTerms: string[],
+  names: string[],
+  exclude: ReadonlySet<string>,
+): { text: string; memory: Memory } | null {
+  const pool = hits.slice(0, 12);
+  const memoryTerms = pool.map((m) => new Set(terms(m.content)));
+  const spread = new Map<string, number>();
+  for (const set of memoryTerms) for (const t of set) spread.set(t, (spread.get(t) ?? 0) + 1);
+  const wanted = new Set(queryTerms);
+  // Words in nearly every found memory (the person or topic asked about) don't
+  // tell memories apart, so they don't make a line representative.
+  const ubiquitous = pool.length >= 3 ? Math.ceil(pool.length * 0.8) : Infinity;
+  for (const [t, n] of spread) if (n >= ubiquitous) spread.set(t, 1);
+
+  let best: { text: string; memory: Memory; score: number } | null = null;
+  for (const memory of pool) {
+    for (const sentence of sentencesOf(memory.content)) {
+      const wordCount = words(sentence).length;
+      const shown = sentence.charAt(0).toUpperCase() + sentence.slice(1);
+      if (wordCount < 6 || wordCount > 28 || exclude.has(shown)) continue;
+      const unique = new Set(terms(sentence));
+      if (unique.size < 3) continue;
+      let score = 0;
+      for (const t of unique) score += (spread.get(t) ?? 1) - 1 + (wanted.has(t) ? 2 : 0);
+      score = score / Math.sqrt(unique.size) + memory.importance * 0.15;
+      // Lines that mention the person or place asked about are more on-topic.
+      if (names.some((name) => wordRegex(name.replace(/^the\s+/i, "")).test(sentence.toLowerCase()))) score += 1.5;
+      if (!best || score > best.score) best = { text: sentence, memory, score };
+    }
+  }
+  // With several memories, only quote a line that actually echoes the others.
+  if (!best || (pool.length > 1 && best.score < 1)) return null;
+  const { text, memory } = best;
+  const clean = text.charAt(0).toUpperCase() + text.slice(1);
+  return { text: clean.length > 170 ? `${clean.slice(0, 167).replace(/\s+\S*$/, "")}…` : clean, memory };
+}
+
+/**
+ * A short (≤ 3 sentence) summary of what the found memories say.
+ * `shownSnippets` are sentences already displayed under the highlights.
+ */
+function summarise(
+  q: Query,
+  hits: Memory[],
+  today: Date,
+  categoryLabel: (id: string) => string,
+  shownSnippets: ReadonlySet<string>,
+): string | undefined {
+  const n = hits.length;
+  const sentences: string[] = [];
+
+  // 1. Gist: what they're mostly about, who with, where, and the mood.
+  const slug = (s: string) => s.toLowerCase().replace(/^the\s+/, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  const named = new Set(
+    [...hits.flatMap((m) => [...(m.people ?? []), m.location ?? ""]), ...q.people, ...q.places].filter(Boolean).map(slug),
+  );
+  const minRepeat = n > 1 ? 2 : 1;
+  const themes = topCounts(hits.flatMap((m) => m.tags), 10)
+    .filter(([t, c]) => c >= minRepeat && !q.terms.includes(stem(t)) && !named.has(t))
+    .slice(0, 2)
+    .map(([t]) => `**${t.replace(/-/g, " ")}**`);
+  const people = topCounts(hits.flatMap((m) => m.people ?? []).filter((p) => !q.people.includes(p)), 2)
+    .filter(([, c]) => c >= minRepeat)
+    .map(([p]) => `**${p}**`);
+  const place = topCounts(hits.flatMap((m) => (m.location && !q.places.includes(m.location) ? [m.location] : [])), 1)
+    .filter(([, c]) => c >= minRepeat)
+    .map(([p]) => `**${p}**`)[0];
+  // A mood only counts if it recurs, not from a single passing mention.
+  const minMood = n > 1 ? Math.max(2, Math.ceil(n * 0.15)) : 1;
+  const moods = topCounts(
+    hits.flatMap((m) => FEELINGS.filter((f) => wordRegex(f).test(m.content.toLowerCase()))),
+    2,
+  )
+    .filter(([, c]) => c >= minMood)
+    .map(([f]) => `**${f}**`);
+
+  let groupPhrase = "";
+  if (n > 1 && q.groups.length === 0) {
+    const groups = topCounts(hits.map((m) => m.category), 2);
+    const [topGroup, topCount] = groups[0];
+    if (topCount / n >= 0.6) groupPhrase = `${topCount === n ? "All" : "Mostly"} **${categoryLabel(topGroup).toLowerCase()}** memories`;
+    else if (groups.length === 2) groupPhrase = `A mix of **${categoryLabel(groups[0][0]).toLowerCase()}** and **${categoryLabel(groups[1][0]).toLowerCase()}** memories`;
+  }
+
+  // Keep it light: at most two details, in priority order.
+  const details: Array<{ kind: "clause" | "mood"; text: string }> = [];
+  if (themes.length) details.push({ kind: "clause", text: `about ${listPhrase(themes)}` });
+  if (people.length) details.push({ kind: "clause", text: `${n > 1 ? "often " : ""}with ${listPhrase(people)}` });
+  if (moods.length) details.push({ kind: "mood", text: `${n > 1 ? "you mostly felt" : "you felt"} ${listPhrase(moods)}` });
+  if (place) details.push({ kind: "clause", text: `${n > 1 ? "mostly " : ""}around ${place}` });
+  const picked = details.slice(0, 2);
+  const clauses = picked.filter((d) => d.kind === "clause").map((d) => d.text);
+  const mood = picked.find((d) => d.kind === "mood")?.text;
+
+  let gist = "";
+  if (groupPhrase) gist = [groupPhrase, ...clauses].join(", ").replace(/memories, about/, "memories about");
+  else if (clauses.length) gist = `${n > 1 ? "They're" : "It's"} ${clauses.join(", ")}`;
+  if (mood) gist = gist ? `${gist}, and ${mood}` : mood.charAt(0).toUpperCase() + mood.slice(1);
+  if (gist) sentences.push(`${gist}.`);
+
+  // 2. Arc: how the story runs from the first memory to the most recent.
+  if (n > 1) {
+    const byDate = [...hits].sort((a, b) => a.date.localeCompare(b.date));
+    const first = byDate[0];
+    const last = byDate.at(-1)!;
+    if (first.date.slice(0, 7) !== last.date.slice(0, 7)) {
+      if (q.intent === "latest") sentences.push(`It goes back to **${first.title}** in ${formatMonthYear(first.date)}.`);
+      else if (q.intent === "earliest") sentences.push(`The most recent is **${last.title}** (${timeAgo(last.date, today)}).`);
+      else
+        sentences.push(
+          `It starts with **${first.title}** in ${formatMonthYear(first.date)}, and the latest is **${last.title}** (${timeAgo(last.date, today)}).`,
+        );
+    }
+  }
+
+  // 3. One line, in the memories' own words, that sums them up.
+  const line = keyLine(hits, q.terms, [...q.people, ...q.places], shownSnippets);
+  if (line) sentences.push(`In your words: “${line.text}” (${formatMonthYear(line.memory.date)})`);
+
+  return sentences.length ? sentences.slice(0, 3).join(" ") : undefined;
+}
+
 function writeAnswer(raw: string, q: Query, hits: Memory[], library: MemoryLibrary, today: Date): RecallAnswer {
   const categoryLabel = (id: string) => library.categories.find((c) => c.id === id)?.label ?? "Ungrouped";
   const subject = describeSubject(q, raw);
@@ -519,37 +664,12 @@ function writeAnswer(raw: string, q: Query, hits: Memory[], library: MemoryLibra
     paragraphs.push(`I found **${plural(n, "memory", "memories")}**${subject}.`);
   }
 
-  // Context: span, groups, people, places, themes.
-  const context: string[] = [];
-  if (n > 1 && first.date.slice(0, 7) !== last.date.slice(0, 7) && q.intent !== "earliest") {
-    context.push(`They run from ${formatMonthYear(first.date)} to ${formatMonthYear(last.date)}.`);
-  }
-  const groups = topCounts(hits.map((m) => m.category), 3);
-  if (n > 2 && groups.length > 0 && q.groups.length === 0) {
-    const [topGroup, topCount] = groups[0];
-    if (topCount === n) context.push(`All of them are in ${categoryLabel(topGroup)}.`);
-    else if (topCount / n >= 0.5) context.push(`Most are in ${categoryLabel(topGroup)}, with some in ${listPhrase(groups.slice(1).map(([g]) => categoryLabel(g)))}.`);
-    else context.push(`They're spread across ${listPhrase(groups.map(([g]) => categoryLabel(g)))}.`);
-  }
-  const people = topCounts(hits.flatMap((m) => m.people ?? []).filter((p) => !q.people.includes(p)), 3);
-  if (people.length > 0 && n > 1) context.push(`${listPhrase(people.map(([p]) => p))} ${people.length === 1 ? "comes" : "come"} up most.`);
-  const places = topCounts(hits.flatMap((m) => (m.location && !q.places.includes(m.location) ? [m.location] : [])), 2);
-  if (places.length > 0 && n > 2) context.push(`Places that feature: ${listPhrase(places.map(([p]) => p))}.`);
-  // Themes are tags, minus ones that just restate a person or place already mentioned.
-  const slug = (s: string) => s.toLowerCase().replace(/^the\s+/, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-  const named = new Set(
-    [...hits.flatMap((m) => [...(m.people ?? []), m.location ?? ""]), ...q.people, ...q.places].filter(Boolean).map(slug),
-  );
-  const themes = topCounts(hits.flatMap((m) => m.tags), 10)
-    .filter(([t, c]) => c > 1 && !q.terms.includes(stem(t)) && !named.has(t))
-    .slice(0, 3);
-  if (themes.length > 0) context.push(`Recurring themes: ${themes.map(([t]) => `#${t}`).join(", ")}.`);
-  if (context.length) paragraphs.push(context.join(" "));
-
   const highlights = ordered.slice(0, HIGHLIGHTS_PER_ANSWER).map((m) => toHighlight(m, q.terms));
+  const summary = summarise(q, ordered, today, categoryLabel, new Set(highlights.map((h) => h.snippet)));
 
   return {
     paragraphs,
+    summary,
     highlights,
     rankedIds: ordered.map((m) => m.id),
     shown: highlights.length,
@@ -603,11 +723,12 @@ export function recall(question: string, library: MemoryLibrary, today: Date, pr
       .map((id) => byId.get(id))
       .filter((m): m is Memory => !!m);
     if (next.length === 0) {
-      return { ...previous, paragraphs: ["That's everything I found for that question."], highlights: [], suggestions: previous.suggestions };
+      return { ...previous, summary: undefined, paragraphs: ["That's everything I found for that question."], highlights: [], suggestions: previous.suggestions };
     }
     const remaining = previous.rankedIds.length - previous.shown - next.length;
     return {
       ...previous,
+      summary: undefined,
       paragraphs: [`Here are ${next.length} more.${remaining > 0 ? ` (${remaining} still to go.)` : " That's all of them."}`],
       highlights: next.map((m) => toHighlight(m, [])),
       shown: previous.shown + next.length,
