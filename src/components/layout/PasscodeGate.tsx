@@ -1,15 +1,16 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/format";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 
 /**
- * A simple three-step check shown on every page load (nothing is remembered,
+ * A simple multi-step check shown on every page load (nothing is remembered,
  * so a refresh or new tab asks again). Moving between tabs inside the app
- * doesn't ask again.
+ * doesn't ask again. Every answer is masked as it's typed; the eye button
+ * reveals it.
  *
  * This is a deterrent, not real security: the site is static, so anyone
  * determined can read the code that runs it. Only SHA-256 hashes of the
@@ -19,22 +20,16 @@ import { ThemeToggle } from "./ThemeToggle";
  * Deliberately no prompts or hints on screen: knowing what each step asks
  * for is part of the check.
  */
-interface Step {
-  /** SHA-256 of the normalised answer (see `normalise`). */
-  sha256: string;
-  /** Mask the typing. */
-  secret?: boolean;
-}
-
 const PASSCODE = "94299386bbbc1814d7eab9827564d0320fe0c52a665bdb3f667fb3badae6bcf3";
 
-const STEPS: Step[] = [
-  { sha256: PASSCODE, secret: true },
-  { sha256: "4ea7ea4917057a1fcbb3bffdb673602d9b961ff14b239cc7a8d96933b8a18b51" },
-  { sha256: "3fdb5c5be665be1edf430d9b527ecb9d093ed3945c1bcc5b28009451d54dca81" },
-  { sha256: "09f0825f06148a4bd4f607d96b5895b749f66ad1440be817b92ecfc7b772a0db" },
-  { sha256: "a8770d11625c1be4a301dd388480da340d9c2128b0961a515a7645bd8932db4e" },
-  { sha256: PASSCODE, secret: true },
+/** SHA-256 of each step's normalised answer (see `normalise`). */
+const STEPS: string[] = [
+  PASSCODE,
+  "4ea7ea4917057a1fcbb3bffdb673602d9b961ff14b239cc7a8d96933b8a18b51",
+  "3fdb5c5be665be1edf430d9b527ecb9d093ed3945c1bcc5b28009451d54dca81",
+  "09f0825f06148a4bd4f607d96b5895b749f66ad1440be817b92ecfc7b772a0db",
+  "a8770d11625c1be4a301dd388480da340d9c2128b0961a515a7645bd8932db4e",
+  PASSCODE,
 ];
 
 // Skip the gate while developing locally (`npm run dev`).
@@ -53,19 +48,20 @@ export function PasscodeGate({ children }: { children: React.ReactNode }) {
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [revealed, setRevealed] = useState(false);
 
   if (step >= STEPS.length) return <>{children}</>;
-
-  const current = STEPS[step];
 
   const submit = async () => {
     if (!answer.trim() || checking) return;
     setChecking(true);
     try {
-      if ((await sha256(normalise(answer))) === current.sha256) {
+      if ((await sha256(normalise(answer))) === STEPS[step]) {
         setStep((s) => s + 1);
         setAnswer("");
         setError(false);
+        // Each new step starts hidden again.
+        setRevealed(false);
         return;
       }
       setError(true);
@@ -96,7 +92,7 @@ export function PasscodeGate({ children }: { children: React.ReactNode }) {
           )}
         >
           <input
-            type={current.secret ? "password" : "text"}
+            type={revealed ? "text" : "password"}
             autoComplete="off"
             autoCapitalize="off"
             autoCorrect="off"
@@ -110,10 +106,20 @@ export function PasscodeGate({ children }: { children: React.ReactNode }) {
             aria-label={`Step ${step + 1}`}
             aria-invalid={error}
             className={cn(
-              "min-w-0 flex-1 bg-transparent py-1.5 text-sm text-ink placeholder:text-ink-faint focus:outline-none",
-              current.secret && "tracking-widest placeholder:tracking-normal",
+              "min-w-0 flex-1 bg-transparent py-1.5 text-sm text-ink focus:outline-none",
+              !revealed && "tracking-widest",
             )}
           />
+          <button
+            type="button"
+            onClick={() => setRevealed((r) => !r)}
+            aria-label={revealed ? "Hide answer" : "Show answer"}
+            aria-pressed={revealed}
+            title={revealed ? "Hide" : "Show"}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-faint transition-colors hover:bg-ink/[0.05] hover:text-ink"
+          >
+            {revealed ? <EyeOff className="h-4 w-4" strokeWidth={1.7} /> : <Eye className="h-4 w-4" strokeWidth={1.7} />}
+          </button>
           <button
             type="submit"
             disabled={!answer.trim() || checking}
